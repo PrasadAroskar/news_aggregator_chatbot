@@ -13,6 +13,7 @@ This project follows the book's Chapter 12 structure: news collection, preproces
 news_aggregator_chatbot/
 ├── data/
 │   ├── news_sources.json
+│   ├── test_articles.json             # hand-labeled evaluation examples
 │   ├── articles.json                 # generated after fetching
 │   ├── preprocessed_articles.json    # generated after preprocessing
 │   └── feedback.json                 # generated after ratings
@@ -43,7 +44,7 @@ python -m pip install -r requirements.txt
 ```bash
 python app.py
 ```
-Open http://127.0.0.1:5000 in your browser. The page loads general news automatically. Select a category to filter the articles.
+Open http://127.0.0.1:5051 in your browser. Port 5051 avoids the macOS service occupying port 5000. The page loads general news automatically. Select a category to filter the articles.
 
 ## Optional commands
 Fetch and save articles from Terminal:
@@ -51,7 +52,7 @@ Fetch and save articles from Terminal:
 python -m scripts.news_fetcher
 ```
 
-Evaluate category counts and response time (keep the Flask server running):
+Run categorization accuracy/precision/recall/F1 and summarization response-time measurement (no server needed):
 ```bash
 python evaluate.py
 ```
@@ -62,3 +63,4 @@ python evaluate.py
 - Category labels use keyword matching. The local LDA model is also fitted to discover themes; the UI uses readable keyword categories.
 - Extractive summaries select original sentences from the available RSS text. This implementation intentionally avoids a large transformer model download.
 - Ratings are stored locally in data/feedback.json.
+- `data/test_articles.json` contains 18 small hand-labeled examples for the requested evaluation; it is an illustrative fixture because no supplied test set was present.

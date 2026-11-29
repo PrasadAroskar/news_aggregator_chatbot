@@ -56,9 +56,10 @@
         });
     }
 
-    // Read the article text stored as JSON in its card.
+    // Keep article text in memory instead of inserting a nested script element.
+    const articleTextById = {};
     function getArticleText(cardId) {
-        return JSON.parse($("#content-" + cardId).text());
+        return articleTextById[cardId] || "";
     }
 
     // Request news when the user submits the category form.
@@ -80,7 +81,7 @@
                 // Build a separate card for every returned news article.
                 articles.forEach(function(article, index) {
                     const id = "article-" + index;
-                    const safeContentJson = JSON.stringify(article.content || article.description || article.title).replace(/</g, "\\u003c");
+                    articleTextById[id] = article.content || article.description || article.title || "";
                     const card = `
                     <div class="col-12">
                         <article class="card shadow-sm news-card">
@@ -112,7 +113,6 @@
                                         <button class="btn btn-outline-success" type="submit">Submit Feedback</button>
                                     </div>
                                 </form>
-                                <script type="application/json" id="content-${id}">${safeContentJson}</script>
                             </div>
                         </article>
                     </div>`;
