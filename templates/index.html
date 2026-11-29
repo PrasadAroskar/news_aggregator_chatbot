@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Define page encoding and responsive display settings. -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News Aggregator Chatbot</title>
+    <!-- Load Bootstrap from a free public CDN for page styling. -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Load project-specific CSS. -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="container py-5">
+    <!-- Display the project heading. -->
+    <header class="mb-4">
+        <h1 class="display-5 fw-bold">News Aggregator Chatbot</h1>
+        <p class="text-secondary">Browse current headlines, categorize stories, and create quick summaries.</p>
+    </header>
+
+    <!-- Provide a category selector and news request button. -->
+    <section class="card shadow-sm p-4 mb-4">
+        <form id="news-form">
+            <label for="category" class="form-label fw-semibold">Select News Category</label>
+            <div class="row g-2">
+                <div class="col-md-8">
+                    <select class="form-select" id="category" name="category">
+                        <option value="general">General</option>
+                        <option value="business">Business</option>
+                        <option value="technology">Technology</option>
+                        <option value="sports">Sports</option>
+                        <option value="entertainment">Entertainment</option>
+                        <option value="politics">Politics</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-primary w-100" type="submit">Get Latest News</button>
+                </div>
+            </div>
+        </form>
+        <p class="small text-secondary mt-3 mb-0">Uses public RSS feeds; availability depends on each publisher.</p>
+    </section>
+
+    <!-- Show status messages and fetched article cards. -->
+    <div id="status" class="mb-3" role="status"></div>
+    <section id="news-articles" class="row g-3"></section>
+</main>
+
+<!-- Load jQuery for the textbook-style AJAX calls. -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+    // Escape publisher-provided text before displaying it as HTML.
+    function escapeHtml(value) {
+        return String(value || "").replace(/[&<>"']/g, function(ch) {
+            return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[ch];
+        });
+    }
+
+    // Keep article text in memory instead of inserting a nested script element.
+    const articleTextById = {};
+    function getArticleText(cardId) {
+        return articleTextById[cardId] || "";
+    }
+
+    // Request news when the user submits the category form.
+    $("#news-form").on("submit", function(event) {
+        event.preventDefault();
+        const category = $("#category").val();
+        $("#status").html('<div class="alert alert-info">Fetching latest news...</div>');
+        $("#news-articles").empty();
+
+        // Send the selected category to Flask.
+        $.post("/get_news", {category: category})
+            .done(function(articles) {
+                $("#status").empty();
+                if (!articles.length) {
+                    $("#status").html('<div class="alert alert-warning">No articles found. Try General or refresh later.</div>');
+                    return;
+                }
+
+                // Build a separate card for every returned news article.
+                articles.forEach(function(article, index) {
+                    const id = "article-" + index;
+                    articleTextById[id] = article.content || article.description || article.title || "";
+                    const card = `
+                    <div class="col-12">
+                        <article class="card shadow-sm news-card">
+                            <div class="card-body">
+                                <div class="d-flex gap-2 mb-2">
+                                    <span class="badge text-bg-primary">${escapeHtml(article.category)}</span>
+                                    <span class="badge text-bg-light">${escapeHtml(article.source)}</span>
+                                </div>
+                                <h2 class="h5">${escapeHtml(article.title)}</h2>
+                                <p class="text-secondary">${escapeHtml(article.description)}</p>
+                                <p class="small text-muted">${escapeHtml(article.publishedAt)}</p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a class="btn btn-outline-primary btn-sm" href="${escapeHtml(article.url)}" target="_blank" rel="noopener noreferrer">Read Article</a>
+                                    <button class="btn btn-secondary btn-sm summarize-button" data-id="${id}">Summarize</button>
+                                    <button class="btn btn-outline-secondary btn-sm categorize-button" data-id="${id}">Categorize</button>
+                                </div>
+                                <div id="summary-${id}" class="mt-3"></div>
+                                <div id="category-${id}" class="mt-2"></div>
+                                <form class="feedback-form mt-3" data-title="${escapeHtml(article.title)}">
+                                    <label class="form-label small" for="rating-${id}">Rate this summary</label>
+                                    <div class="input-group input-group-sm">
+                                        <select class="form-select" id="rating-${id}" name="rating">
+                                            <option value="1">1 - Poor</option>
+                                            <option value="2">2 - Fair</option>
+                                            <option value="3" selected>3 - Good</option>
+                                            <option value="4">4 - Very Good</option>
+                                            <option value="5">5 - Excellent</option>
+                                        </select>
+                                        <button class="btn btn-outline-success" type="submit">Submit Feedback</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </article>
+                    </div>`;
+                    $("#news-articles").append(card);
+                });
+            })
+            .fail(function() {
+                $("#status").html('<div class="alert alert-danger">News could not be retrieved. Check your internet connection and try again.</div>');
+            });
+    });
+
+    // Ask Flask to create an extractive summary for the selected article.
+    $(document).on("click", ".summarize-button", function() {
+        const id = $(this).data("id");
+        $.post("/summarize_article", {article: getArticleText(id), summary_type: "extractive"})
+            .done(function(data) {
+                $("#summary-" + id).html('<div class="alert alert-light border"><strong>Summary:</strong> ' + escapeHtml(data.summary) + '</div>');
+            });
+    });
+
+    // Ask Flask to categorize the selected article.
+    $(document).on("click", ".categorize-button", function() {
+        const id = $(this).data("id");
+        $.post("/categorize_article", {article: getArticleText(id)})
+            .done(function(data) {
+                $("#category-" + id).html('<p class="small mb-0"><strong>Detected category:</strong> ' + escapeHtml(data.category) + '</p>');
+            });
+    });
+
+    // Submit the user's rating and save it in data/feedback.json.
+    $(document).on("submit", ".feedback-form", function(event) {
+        event.preventDefault();
+        const form = $(this);
+        $.post("/feedback", {
+            article: form.data("title"),
+            rating: form.find("select[name='rating']").val()
+        }).done(function(response) {
+            form.find(".feedback-message").remove();
+            form.append('<p class="small text-success feedback-message mt-2">' + escapeHtml(response.message) + '</p>');
+        });
+    });
+
+    // Load general news automatically when the page opens.
+    $(document).ready(function() {
+        $("#news-form").trigger("submit");
+    });
+</script>
+</body>
+</html>

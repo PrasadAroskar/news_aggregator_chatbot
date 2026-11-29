@@ -1,0 +1,92 @@
+[
+  {
+    "title": "Community volunteers plant trees",
+    "content": "Residents planted trees in three neighborhood parks on Saturday.",
+    "category": "general"
+  },
+  {
+    "title": "Library extends weekend hours",
+    "content": "The public library will remain open later on weekends this summer.",
+    "category": "general"
+  },
+  {
+    "title": "Local schools add arts program",
+    "content": "Students will take part in a new after-school arts program next term.",
+    "category": "general"
+  },
+  {
+    "title": "Retail company reports higher profits",
+    "content": "The company said quarterly profit rose as sales increased across its stores.",
+    "category": "business"
+  },
+  {
+    "title": "Markets gain after bank decision",
+    "content": "Stock markets climbed after central bank officials announced the rate decision.",
+    "category": "business"
+  },
+  {
+    "title": "Economy outlook improves",
+    "content": "Analysts expect trade and investment to strengthen the national economy.",
+    "category": "business"
+  },
+  {
+    "title": "New software tool uses artificial intelligence",
+    "content": "Technology researchers released a digital tool that uses artificial intelligence to analyze data.",
+    "category": "technology"
+  },
+  {
+    "title": "Cybersecurity update protects computers",
+    "content": "A software update fixes an internet security flaw affecting computer systems.",
+    "category": "technology"
+  },
+  {
+    "title": "Robotics team builds new device",
+    "content": "The technology team introduced a robot that can process information faster.",
+    "category": "technology"
+  },
+  {
+    "title": "Tennis player wins final match",
+    "content": "The player won the championship match after three sets.",
+    "category": "sports"
+  },
+  {
+    "title": "Football team prepares for league",
+    "content": "The team added two players before the football league season begins.",
+    "category": "sports"
+  },
+  {
+    "title": "Basketball score sets record",
+    "content": "A basketball star scored a season high during the final game.",
+    "category": "sports"
+  },
+  {
+    "title": "Actor announces new film",
+    "content": "The actor will appear in a movie scheduled for release this fall.",
+    "category": "entertainment"
+  },
+  {
+    "title": "Music artist plans television show",
+    "content": "The singer will perform on a new television show about music and film.",
+    "category": "entertainment"
+  },
+  {
+    "title": "Festival celebrates local artists",
+    "content": "The entertainment festival features celebrity guests, live music, and a film premiere.",
+    "category": "entertainment"
+  },
+  {
+    "title": "Senate debates election policy",
+    "content": "Members of Congress debated a government policy ahead of the election.",
+    "category": "politics"
+  },
+  {
+    "title": "Minister announces new vote",
+    "content": "The minister said parliament will vote on the proposal next week.",
+    "category": "politics"
+  },
+  {
+    "title": "President addresses government",
+    "content": "The president outlined the administration's priorities for the coming session.",
+    "category": "politics"
+  }
+]
